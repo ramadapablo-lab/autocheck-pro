@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AutoCheck Pro — Checklist Digital de Oficina</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-28 font-sans antialiased">
+
+  <!-- TOPO / CABEÇALHO DA OFICINA -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shadow-lg shadow-amber-500/20">
+          🔧
+        </div>
+        <div>
+          <h1 id="shopNameHeader" class="font-extrabold text-base tracking-tight text-white leading-tight">AutoCheck Pro</h1>
+          <p class="text-xs text-slate-400">Inspeção & Aprovação Rápida</p>
+        </div>
+      </div>
+
+      <!-- ALTERNADOR DE TELA (DEMONSTRAÇÃO) -->
+      <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700 text-xs font-bold">
+        <button id="tabMecanico" onclick="switchView('mecanico')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition">
+          Mecânico
+        </button>
+        <button id="tabCliente" onclick="switchView('cliente')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">
+          Visão Cliente
+        </button>
+        <button id="tabHistorico" onclick="switchView('historico')" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition" title="Histórico">
+          📋
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- ========================================== -->
+    <!-- TELA 1: PAINEL DO MECÂNICO / CONSULTOR     -->
+    <!-- ========================================== -->
+    <section id="viewMecanico" class="space-y-4">
+      
+      <!-- DADOS DO VEÍCULO -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Dados do Veículo & Cliente</h2>
+          <button onclick="carregarExemplo()" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 px-2.5 py-1 rounded-lg border border-slate-700 font-semibold">
+            ↻ Exemplo Civic
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Veículo / Modelo</label>
+            <input id="carModel" type="text" placeholder="Ex: Honda Civic 2020" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Placa</label>
+            <input id="carPlate" type="text" placeholder="ABC-1D23" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white uppercase focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">KM Atual</label>
+            <input id="carKm" type="text" placeholder="64.500 km" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nome do Cliente</label>
+            <input id="clientName" type="text" placeholder="Ex: Carlos Silva" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">WhatsApp da Oficina (para receber aprovação)</label>
+          <input id="shopWhatsapp" type="tel" placeholder="5598999999999" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- LISTA DE INSPEÇÃO -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Checklist de Inspeção Rápida</h2>
+          <span class="text-xs text-slate-400">Toque para avaliar</span>
+        </div>
+
+        <div id="checklistContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- BOTÃO FIXO NO RODAPÉ -->
+      <div class="fixed bottom-0 left-0 right-0 bg-slate-950/95 backdrop-blur border-t border-slate-800 p-3 z-20">
+        <div class="max-w-lg mx-auto">
+          <button onclick="gerarRelatorioCliente()" class="w-full bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-black py-3.5 px-4 rounded-2xl shadow-lg shadow-amber-500/20 text-sm tracking-wide flex items-center justify-center gap-2 transition">
+            <span>GERAR RELATÓRIO & VER TELA DO CLIENTE</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TELA 2: RELATÓRIO DO CLIENTE (APROVAÇÃO)   -->
+    <!-- ========================================== -->
+    <section id="viewCliente" class="hidden space-y-4">
+      
+      <!-- CABEÇALHO DO RELATÓRIO -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-700/80 pb-3 mb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Laudo Técnico Digital</span>
+            <h2 id="repCarTitle" class="text-lg font-extrabold text-white mt-0.5">Honda Civic 2020</h2>
+            <p id="repCarMeta" class="text-xs text-slate-300">Placa: ABC-1D23 • 64.500 km • Cliente: Carlos Silva</p>
+          </div>
+          <div class="text-right">
+            <span id="repDate" class="text-[11px] text-slate-400 block">Hoje</span>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Vistoria Concluída
+            </span>
+          </div>
+        </div>
+
+        <!-- RESUMO POR CORES -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-emerald-950/50 border border-emerald-800/60 rounded-xl p-2">
+            <span id="countOk" class="block text-lg font-black text-emerald-400">0</span>
+            <span class="text-[11px] text-emerald-200 font-semibold">Itens OK</span>
+          </div>
+          <div class="bg-amber-950/50 border border-amber-800/60 rounded-xl p-2">
+            <span id="countWarn" class="block text-lg font-black text-amber-400">0</span>
+            <span class="text-[11px] text-amber-200 font-semibold">Atenção</span>
+          </div>
+          <div class="bg-rose-950/50 border border-rose-800/60 rounded-xl p-2">
+            <span id="countUrgent" class="block text-lg font-black text-rose-400">0</span>
+            <span class="text-[11px] text-rose-200 font-semibold">Urgente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- AVISO INTERATIVO PARA O CLIENTE -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-300 flex items-center gap-2.5">
+        <span class="text-base">💡</span>
+        <span>Marque abaixo os serviços que você autoriza executar agora. O valor é somado automaticamente.</span>
+      </div>
+
+      <!-- ITENS COM PROBLEMA / ORÇAMENTO -->
+      <div id="clientActionItems" class="space-y-3"></div>
+
+      <!-- ITENS APROVADOS (OK) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2.5">✅ Itens Verificados e Aprovados (Sem Custo)</h3>
+        <div id="clientOkItems" class="space-y-2 text-sm text-slate-300"></div>
+      </div>
+
+      <!-- BARRA FIXA DE APROVAÇÃO NO WHATSAPP -->
+      <div class="fixed bottom-0 left-0 right-0 bg-slate-950/95 backdrop-blur border-t border-slate-800 p-3 z-20">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+          <div>
+            <span class="block text-[11px] text-slate-400">Total Autorizado</span>
+            <span id="totalApprovedDisplay" class="text-xl font-black text-emerald-400">R$ 0,00</span>
+          </div>
+          <button onclick="aprovarNoWhatsapp()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-black py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-500/20 text-sm flex items-center justify-center gap-2 transition">
+            <span>✅ APROVAR NO WHATSAPP</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TELA 3: HISTÓRICO DA OFICINA               -->
+    <!-- ========================================== -->
+    <section id="viewHistorico" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">Histórico de Atendimentos</h2>
+        <button onclick="limparHistorico()" class="text-xs text-rose-400 hover:underline">Limpar tudo</button>
+      </div>
+      <div id="historyList" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <script>
+    // DADOS INICIAIS (EXEMPLO PRONTO PARA DEMONSTRAÇÃO NA AVENIDA)
+    const defaultItems = [
+      {
+        id: 'freios',
+        category: 'FREIOS (Pastilhas e Discos)',
+        status: 'urgent', // ok | warn | urgent
+        note: 'Pastilha dianteira no limite (2mm), risco de riscar o disco.',
+        price: 320.00,
+        photo: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=400&q=80',
+        selectedByClient: true
+      },
+      {
+        id: 'suspensao',
+        category: 'SUSPENSÃO & ALINHAMENTO',
+        status: 'warn',
+        note: 'Bucha da bandeja dianteira com folga inicial. Recomendável trocar e alinhar.',
+        price: 180.00,
+        photo: 'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=400&q=80',
+        selectedByClient: true
+      },
+      {
+        id: 'pneus',
+        category: 'PNEUS & BALANCEAMENTO',
+        status: 'ok',
+        note: 'Sulcos dentro da medida de segurança e calibrados.',
+        price: 0,
+        photo: '',
+        selectedByClient: false
+      },
+      {
+        id: 'oleo',
+        category: 'MOTOR, ÓLEO & FILTROS',
+        status: 'ok',
+        note: 'Nível e viscosidade do óleo dentro do prazo.',
+        price: 0,
+        photo: '',
+        selectedByClient: false
+      },
+      {
+        id: 'bateria',
+        category: 'ELÉTRICA & BATERIA',
+        status: 'ok',
+        note: 'Alternador carregando a 14.1V normalmente.',
+        price: 0,
+        photo: '',
+        selectedByClient: false
+      }
+    ];
+
+    let items = JSON.parse(JSON.stringify(defaultItems));
+
+    function carregarExemplo() {
+      document.getElementById('carModel').value = 'Honda Civic 2020';
+      document.getElementById('carPlate').value = 'ABC-1D23';
+      document.getElementById('carKm').value = '64.500 km';
+      document.getElementById('clientName').value = 'Carlos Silva';
+      if (!document.getElementById('shopWhatsapp').value) {
+        document.getElementById('shopWhatsapp').value = '5598999999999';
+      }
+      items = JSON.parse(JSON.stringify(defaultItems));
+      renderMechanicChecklist();
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function setItemStatus(index, newStatus) {
+      items[index].status = newStatus;
+      if (newStatus === 'ok') {
+        items[index].selectedByClient = false;
+      } else {
+        items[index].selectedByClient = true;
+      }
+      renderMechanicChecklist();
+    }
+
+    function updateItemField(index, field, value) {
+      items[index][field] = field === 'price' ? parseFloat(value) || 0 : value;
+    }
+
+    function handlePhotoUpload(index, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        items[index].photo = e.target.result;
+        renderMechanicChecklist();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderMechanicChecklist() {
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const isIssue = item.status === 'warn' || item.status === 'urgent';
+        const borderClass = item.status === 'urgent'
+          ? 'border-rose-500/60'
+          : item.status === 'warn'
+          ? 'border-amber-500/60'
+          : 'border-slate-800';
+
+        const card = document.createElement('div');
+        card.className = `bg-slate-900 border ${borderClass} rounded-2xl p-3.5 space-y-3 transition`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-white">${item.category}</h3>
+          </div>
+
+          <!-- 3 BOTÕES GRANDES DE STATUS -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setItemStatus(${idx}, 'ok')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-1.5 ${
+              item.status === 'ok'
+                ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20'
+                : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'
+            }">
+              <span>🟢</span><span>OK</span>
+            </button>
+
+            <button onclick="setItemStatus(${idx}, 'warn')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-1.5 ${
+              item.status === 'warn'
+                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20'
+                : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'
+            }">
+              <span>🟡</span><span>ATENÇÃO</span>
+            </button>
+
+            <button onclick="setItemStatus(${idx}, 'urgent')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold border transition flex items-center justify-center gap-1.5 ${
+              item.status === 'urgent'
+                ? 'bg-rose-500 text-white border-rose-400 shadow-md shadow-rose-500/20'
+                : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'
+            }">
+              <span>🔴</span><span>URGENTE</span>
+            </button>
+          </div>
+
+          ${isIssue ? `
+            <div class="pt-2 border-t border-slate-800 space-y-2.5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Diagnóstico / Observação para o cliente</label>
+                <input type="text" value="${item.note}" oninput="updateItemField(${idx}, 'note', this.value)" placeholder="Descreva o defeito encontrado..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 items-end">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Valor Peça + Mão de Obra (R$)</label>
+                  <input type="number" step="0.01" value="${item.price || ''}" oninput="updateItemField(${idx}, 'price', this.value)" placeholder="0,00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-amber-400 focus:border-amber-500 focus:outline-none" />
+                </div>
+
+                <div>
+                  <label class="cursor-pointer w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-xl py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <span>📷</span>
+                    <span>${item.photo ? 'Trocar Foto' : 'Foto da Peça'}</span>
+                    <input type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(${idx}, event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              ${item.photo ? `
+                <div class="relative rounded-xl overflow-hidden border border-slate-700 h-28 bg-slate-950">
+                  <img src="${item.photo}" alt="Foto da peça" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-1.5 right-1.5 bg-slate-950/80 text-[10px] text-slate-200 px-2 py-0.5 rounded-md">Foto anexada ✓</span>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function gerarRelatorioCliente() {
+      salvarNoHistorico();
+      renderClientReport();
+      switchView('cliente');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderClientReport() {
+      const car = document.getElementById('carModel').value || 'Veículo Inspecionado';
+      const plate = document.getElementById('carPlate').value || 'SEM PLACA';
+      const km = document.getElementById('carKm').value || '-';
+      const client = document.getElementById('clientName').value || 'Cliente';
+
+      document.getElementById('repCarTitle').innerText = car;
+      document.getElementById('repCarMeta').innerText = `Placa: ${plate.toUpperCase()} • ${km} • Cliente: ${client}`;
+      document.getElementById('repDate').innerText = new Date().toLocaleDateString('pt-BR');
+
+      const okItems = items.filter(i => i.status === 'ok');
+      const warnItems = items.filter(i => i.status === 'warn');
+      const urgentItems = items.filter(i => i.status === 'urgent');
+
+      document.getElementById('countOk').innerText = okItems.length;
+      document.getElementById('countWarn').innerText = warnItems.length;
+      document.getElementById('countUrgent').innerText = urgentItems.length;
+
+      const actionContainer = document.getElementById('clientActionItems');
+      actionContainer.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        if (item.status === 'ok') return;
+
+        const isUrgent = item.status === 'urgent';
+        const badge = isUrgent
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-500 text-white">🔴 TROCA URGENTE</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-500 text-slate-950">🟡 ATENÇÃO / PREVENTIVO</span>';
+
+        const card = document.createElement('div');
+        card.className = `bg-slate-900 border ${item.selectedByClient ? 'border-emerald-500/70' : 'border-slate-800'} rounded-2xl p-4 space-y-3 shadow-lg transition`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              ${badge}
+              <h3 class="font-extrabold text-sm text-white mt-1.5">${item.category}</h3>
+            </div>
+            <span class="text-base font-black text-white">${formatBRL(item.price)}</span>
+          </div>
+
+          ${item.photo ? `
+            <div class="rounded-xl overflow-hidden border border-slate-700 h-40 bg-slate-950">
+              <img src="${item.photo}" alt="Evidência" class="w-full h-full object-cover" />
+            </div>
+          ` : ''}
+
+          <p class="text-xs text-slate-300 leading-relaxed bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">
+            "${item.note || 'Item identificado durante a inspeção técnica.'}"
+          </p>
+
+          <label class="flex items-center justify-between bg-slate-800/80 hover:bg-slate-800 p-3 rounded-xl cursor-pointer border border-slate-700">
+            <span class="text-xs font-bold text-white">Autorizar este serviço</span>
+            <input type="checkbox" ${item.selectedByClient ? 'checked' : ''} onchange="toggleClientApproval(${idx}, this.checked)" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer" />
+          </label>
+        `;
+        actionContainer.appendChild(card);
+      });
+
+      const okContainer = document.getElementById('clientOkItems');
+      okContainer.innerHTML = okItems.length
+        ? okItems.map(i => `<div class="flex items-center justify-between py-1 border-b border-slate-800/60 last:border-0"><span>${i.category}</span><span class="text-xs font-bold text-emerald-400">OK ✓</span></div>`).join('')
+        : '<p class="text-xs text-slate-500">Nenhum item marcado como OK.</p>';
+
+      recalculateTotal();
+    }
+
+    function toggleClientApproval(index, checked) {
+      items[index].selectedByClient = checked;
+      renderClientReport();
+    }
+
+    function recalculateTotal() {
+      const total = items
+        .filter(i => (i.status === 'warn' || i.status === 'urgent') && i.selectedByClient)
+        .reduce((acc, cur) => acc + (Number(cur.price) || 0), 0);
+
+      document.getElementById('totalApprovedDisplay').innerText = formatBRL(total);
+      return total;
+    }
+
+    function aprovarNoWhatsapp() {
+      const phone = (document.getElementById('shopWhatsapp').value || '5598999999999').replace(/\D/g, '');
+      const car = document.getElementById('carModel').value || 'Veículo';
+      const plate = (document.getElementById('carPlate').value || '').toUpperCase();
+      const approved = items.filter(i => (i.status === 'warn' || i.status === 'urgent') && i.selectedByClient);
+      const total = recalculateTotal();
+
+      if (approved.length === 0) {
+        alert('Selecione pelo menos um serviço para aprovar.');
+        return;
+      }
+
+      const listaTexto = approved.map(i => `✅ ${i.category}: ${formatBRL(i.price)}`).join('\n');
+      const mensagem = `Olá! Aprovei o orçamento digital do *${car}* (${plate}):\n\n${listaTexto}\n\n*Total Aprovado: ${formatBRL(total)}*\nPode executar os serviços!`;
+
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(mensagem)}`;
+      window.open(url, '_blank');
+    }
+
+    function salvarNoHistorico() {
+      const history = JSON.parse(localStorage.getItem('autocheck_history') || '[]');
+      const totalOrcado = items
+        .filter(i => i.status === 'warn' || i.status === 'urgent')
+        .reduce((acc, cur) => acc + (Number(cur.price) || 0), 0);
+
+      history.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+        car: document.getElementById('carModel').value || 'Veículo',
+        plate: (document.getElementById('carPlate').value || 'S/ PLACA').toUpperCase(),
+        client: document.getElementById('clientName').value || 'Cliente',
+        total: totalOrcado,
+        issuesCount: items.filter(i => i.status !== 'ok').length
+      });
+
+      localStorage.setItem('autocheck_history', JSON.stringify(history.slice(0, 30)));
+    }
+
+    function renderHistory() {
+      const history = JSON.parse(localStorage.getItem('autocheck_history') || '[]');
+      const container = document.getElementById('historyList');
+      if (history.length === 0) {
+        container.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Nenhum atendimento salvo ainda. Gere um relatório para registrar aqui.</div>';
+        return;
+      }
+
+      container.innerHTML = history.map(h => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-slate-400">${h.date} • ${h.plate}</span>
+            <h3 class="font-bold text-sm text-white">${h.car}</h3>
+            <p class="text-xs text-slate-400">Cliente: ${h.client} (${h.issuesCount} apontamentos)</p>
+          </div>
+          <div class="text-right">
+            <span class="block text-sm font-black text-amber-400">${formatBRL(h.total)}</span>
+            <span class="text-[10px] text-emerald-400">Salvo ✓</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function limparHistorico() {
+      localStorage.removeItem('autocheck_history');
+      renderHistory();
+    }
+
+    function switchView(view) {
+      document.getElementById('viewMecanico').classList.add('hidden');
+      document.getElementById('viewCliente').classList.add('hidden');
+      document.getElementById('viewHistorico').classList.add('hidden');
+
+      ['tabMecanico', 'tabCliente', 'tabHistorico'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('bg-amber-500', 'text-slate-950');
+        el.classList.add('text-slate-300');
+      });
+
+      if (view === 'mecanico') {
+        document.getElementById('viewMecanico').classList.remove('hidden');
+        document.getElementById('tabMecanico').classList.add('bg-amber-500', 'text-slate-950');
+        document.getElementById('tabMecanico').classList.remove('text-slate-300');
+      } else if (view === 'cliente') {
+        renderClientReport();
+        document.getElementById('viewCliente').classList.remove('hidden');
+        document.getElementById('tabCliente').classList.add('bg-amber-500', 'text-slate-950');
+        document.getElementById('tabCliente').classList.remove('text-slate-300');
+      } else if (view === 'historico') {
+        renderHistory();
+        document.getElementById('viewHistorico').classList.remove('hidden');
+        document.getElementById('tabHistorico').classList.add('bg-amber-500', 'text-slate-950');
+        document.getElementById('tabHistorico').classList.remove('text-slate-300');
+      }
+    }
+
+    // INICIALIZA COM EXEMPLO PRONTO PARA DEMONSTRAÇÃO
+    carregarExemplo();
+  </script>
+</body>
+</html>
